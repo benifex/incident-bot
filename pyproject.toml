@@ -7,28 +7,26 @@ license = "MIT"
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.14.5"
+python = "^3.15.2"
 alembic = "^1.17.2"
 apscheduler = "^3.11.2"
 atlassian-python-api = "^4.0.7"
-fastapi = "^0.127.0"
+fastapi = "^0.165.0"
 jinja2 = "^3.1.6"
-pagerduty = "^6.1.0"
+pagerduty = "^7.2.0"
 prometheus-client = "^0.21.0"
 psycopg2-binary = "^2.9.11"
 pydantic = {extras = ["email"], version = "^2.12.5"}
 pydantic-settings = {extras = ["yaml"], version = "^2.12.0"}
-pyjwt = "^2.10.1"
+pyjwt = "^2.15.1"
 python-dotenv = "^1.2.1"
-python-gitlab = {extras = ["graphql"], version = "^7.0.0"}
-requests = "^2.32.5"
-matrix-nio = "^0.25"
-# Security floor: CVE-2025-43859 (h11 < 0.16.0). Transitive via httpcore/matrix-nio.
-h11 = ">=0.16.0"
+python-gitlab = {extras = ["graphql"], version = "^9.0.0"}
+requests = "^2.33.0"
+matrix-nio = "^0.26"
 slack-bolt = "^1.27.0"
 slack-sdk = "^3.39.0"
-sqlmodel = "^0.0.28"
-structlog = "^25.5.0"
+sqlmodel = "^0.0.50"
+structlog = "^26.1.0"
 granian = "^2.0"
 sqlalchemy = "^2.0.50"
 
@@ -41,7 +39,7 @@ pytest-env = "^1.6.0"
 pytest-mock = "^3.15.1"
 pytest-sqlalchemy-mock = "^0.1.7"
 requests-mock = "^1.12.1"
-ruff = "^0.15.15"
+ruff = "^0.17.6"
 pytest-cov = "^7.1.0"
 
 [build-system]

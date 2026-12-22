@@ -41,8 +41,8 @@ root_slash_command: /incidentbot
 
 # ── Pinned Content ────────────────────────────────────────────────────────────
 
-# Whether to pin images shared in incident channels to the channel's pin list.
-# Note: may not work on free Slack plans (files.sharedPublicURL restriction).
+# Copy image attachments into the incident timeline when capturing pinned content.
+# Downloads use SLACK_BOT_TOKEN with files:read and preserve file sharing settings.
 enable_pinned_images: true
 
 # Emoji reaction that triggers message pinning when added to a post.
@@ -95,6 +95,10 @@ options:
   # If true, status updates are posted directly to the digest channel.
   # If false (default), updates are threaded under the original incident message.
   updates_in_threads: false
+
+  # If true, include private channels the bot is a member of when looking up
+  # channels such as the digest channel. Requires the groups:read bot scope.
+  # include_private_channels: false
 
   # User-agents to suppress from API access logs (e.g. to silence health probes).
   # skip_logs_for_user_agent:
@@ -191,6 +195,7 @@ options:
 #     status_is           — only fire if incident status is in this list
 #     status_is_final     — only fire when the incident is in a terminal status
 #     no_roles_claimed    — only fire when no participant has claimed a role yet
+#     is_security_incident — only fire if it's a security incident
 #   actions           — interactive buttons shown on the reminder message
 #     send_update         — opens the status update modal
 #     snooze              — reschedules the reminder; provide an intervals list (minutes)
@@ -231,7 +236,7 @@ reminders:
 #   on_final_status   — incident reaches a terminal status
 #
 # Conditions (same as reminders — all must be true to fire):
-#   severity_is, status_is, status_is_final, no_roles_claimed
+#   severity_is, status_is, status_is_final, no_roles_claimed, is_security_incident
 #
 # Action types:
 #   invite_group    — invite a Slack user group into the incident channel
@@ -261,6 +266,26 @@ automations: []
 #         escalation_policy: PXXXXXX
 #         priority: high
 #
+#   # Route responders by incident type: security incidents go to the security
+#   # team, everything else to the on-call rotation. Security incident channels
+#   # are private, so keeping the wider on-call group out of them is usually the
+#   # point — omitting the condition entirely would invite both groups.
+#   - id: standard_response_team
+#     trigger: on_open
+#     conditions:
+#       is_security_incident: false
+#     actions:
+#       - type: invite_group
+#         name: sre-oncall
+#
+#   - id: security_response_team
+#     trigger: on_open
+#     conditions:
+#       is_security_incident: true
+#     actions:
+#       - type: invite_group
+#         name: security-team
+#
 #   # Remind responders to update the status page for sev1/sev2
 #   - id: status_page_nudge
 #     trigger: on_open
@@ -282,7 +307,7 @@ automations: []
 # integrations:
 
   # ── Zoom ──────────────────────────────────────────────────────────────────
-  # Automatically creates a Zoom meeting when an incident is opened.
+  # Creates a Zoom meeting when an incident is opened; failures leave no meeting link.
   # Requires env vars: ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET
   #
   # zoom:
@@ -300,8 +325,10 @@ automations: []
 
   # atlassian:
 
-    # Confluence — automatically create a postmortem page per incident
-    # Requires env vars: ATLASSIAN_API_URL, ATLASSIAN_API_USERNAME, ATLASSIAN_API_TOKEN
+    # Confluence Cloud — create a postmortem page using a storage-format template
+    # Template !ib-inject-duration uses total hours, e.g. 49h15m for a multi-day incident.
+    # Scoped credentials need read:space:confluence, read:page:confluence, write:page:confluence.
+    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
     #
     # confluence:
     #   enabled: true
@@ -311,7 +338,7 @@ automations: []
     #   template_id: 12345   # Numeric ID of the Confluence postmortem template page
 
     # Jira — automatically create and sync issues for each incident
-    # Requires env vars: ATLASSIAN_API_URL, ATLASSIAN_API_USERNAME, ATLASSIAN_API_TOKEN
+    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
     #
     # jira:
     #   enabled: true
