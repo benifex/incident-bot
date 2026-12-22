@@ -15,14 +15,14 @@ jobs:
   # ── Lint ────────────────────────────────────────────────────────────────────
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.14.5"
+          python-version: "3.15.2"
 
       - uses: snok/install-poetry@v1
         with:
@@ -45,7 +45,7 @@ jobs:
   # ── Test ────────────────────────────────────────────────────────────────────
   test:
     name: Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -69,7 +69,7 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.14.5"
+          python-version: "3.15.2"
 
       - uses: snok/install-poetry@v1
         with:

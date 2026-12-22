@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG PYTHON_VERSION=3.14.5
+ARG PYTHON_VERSION=3.15.2
 ARG ALPINE_VERSION=3.23
 
 # ── base: shared Poetry install + dependency layer ────────────────────────────
@@ -15,9 +15,9 @@ RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry python
     ln -s /opt/poetry/bin/poetry && \
     poetry config virtualenvs.create false
 
-COPY ./pyproject.toml ./poetry.lock* /app/
+COPY ./pyproject.toml ./poetry.lock /app/
 
-RUN poetry lock && poetry install --no-root && \
+RUN poetry install --no-root --no-interaction && \
     # Patch build tooling shipped in the image (CVE-2026-24049 in wheel, etc.).
     pip install --no-cache-dir --upgrade pip setuptools wheel
 
